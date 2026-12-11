@@ -162,11 +162,10 @@ public class HistoryContextMenu {
             if (v != null) { first.setNotes(v); refresh(); }
         }, Glyphs.note(17, Theme.TEXT));
         JMenu highlight = sub("Highlight");
-        for (String[] c : new String[][]{{"", "none"}, {"#ff6b6b", "red"}, {"#ffa94d", "orange"}, {"#ffe066", "yellow"}, {"#8ce99a", "green"},
-                {"#66d9e8", "cyan"}, {"#74c0fc", "blue"}, {"#faa2c1", "pink"}, {"#e599f7", "magenta"}, {"#ced4da", "grey"}}) {
-            JMenuItem mi = new JMenuItem(opensuite.ui.Untrusted.text(first.service().host()));
+        for (String[] c : HistoryHighlight.OPTIONS) {
+            JMenuItem mi = new JMenuItem(c[1]);
             mi.setFont(Ui.PLAIN);
-            if (!c[0].isEmpty()) { mi.setOpaque(true); mi.setBackground(Color.decode(c[0])); }
+            if (!c[0].isEmpty()) { mi.setOpaque(true); mi.setBackground(Color.decode(c[0])); mi.setForeground(Color.BLACK); }
             else mi.setBorder(BorderFactory.createDashedBorder(Theme.BORDER));
             mi.addActionListener(e -> { for (LogEntry en : sel) en.setHighlight(c[1].equals("none") ? "" : c[1]); refresh(); });
             highlight.add(mi);

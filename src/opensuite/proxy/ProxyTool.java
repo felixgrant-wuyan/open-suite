@@ -5,10 +5,13 @@ import opensuite.ui.*;
 import opensuite.ui.settings.SettingsPage;
 
 import javax.swing.*;
+import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 import java.awt.*;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.IntFunction;
 
 /** The proxy tool: intercept, HTTP history, and options. */
 public class ProxyTool implements ToolModule {
@@ -717,6 +720,22 @@ public class ProxyTool implements ToolModule {
 
     // ---------------- history tab ----------------
 
+    /** The history table: every cell is painted through this path, including custom columns. */
+    static final class HistoryTable extends JTable {
+        private final IntFunction<LogEntry> at;
+
+        HistoryTable(TableModel model, IntFunction<LogEntry> at) {
+            super(model);
+            this.at = at;
+        }
+
+        @Override public Component prepareRenderer(TableCellRenderer renderer, int row, int column) {
+            Component cell = super.prepareRenderer(renderer, row, column);
+            HistoryHighlight.paint(cell, this, row, isRowSelected(row), at);
+            return cell;
+        }
+    }
+
     static class HistoryPanel extends JPanel {
         private final SuiteContext ctx;
         private final HistoryModel model;
@@ -745,7 +764,7 @@ public class ProxyTool implements ToolModule {
             this.ctx = ctx;
             this.model = new HistoryModel("proxy");
             this.filter.scope = ctx.scope();
-            this.table = new JTable(model);
+            this.table = new HistoryTable(model, model::at);
             this.reqView = new MessageEditor(ctx, MessageEditor.REQUEST, false);
             this.respView = new MessageEditor(ctx, MessageEditor.RESPONSE, false);
 
